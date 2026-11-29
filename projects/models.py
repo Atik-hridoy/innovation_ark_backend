@@ -41,11 +41,46 @@ class ContactMessage(models.Model):
     name = models.CharField(max_length=255)
     email = models.EmailField()
     message = models.TextField()
+    service_needed = models.CharField(max_length=120, blank=True, default='')
+    budget_range = models.CharField(max_length=120, blank=True, default='')
+    timeline = models.CharField(max_length=120, blank=True, default='')
+    target_date = models.CharField(max_length=50, blank=True, default='')
+    deadline_context = models.CharField(max_length=255, blank=True, default='')
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"Message from {self.name} ({self.email})"
+
+
+class Service(models.Model):
+    slug = models.SlugField(max_length=120, unique=True)
+    title = models.CharField(max_length=255)
+    short_title = models.CharField(max_length=120, blank=True, default='')
+    client_need = models.CharField(max_length=500, blank=True, default='')
+    one_liner = models.TextField(blank=True, default='')
+    explore_label = models.CharField(max_length=150, blank=True, default='')
+    hero_intro = models.TextField(blank=True, default='')
+    what_we_build = models.JSONField(default=list, blank=True)
+    possible_scope = models.JSONField(default=list, blank=True)
+    first_release_heading = models.CharField(max_length=255, blank=True, default='')
+    first_release_body = models.TextField(blank=True, default='')
+    deliverables = models.JSONField(default=list, blank=True)
+    process_steps = models.JSONField(default=list, blank=True)
+    faqs = models.JSONField(default=list, blank=True)
+    cta_label = models.CharField(max_length=150, blank=True, default='')
+    contact_option = models.CharField(max_length=120, blank=True, default='')
+    has_automation_demo = models.BooleanField(default=False)
+    sort_order = models.PositiveIntegerField(default=0)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['sort_order', 'id']
+
+    def __str__(self):
+        return self.title
 
 
 class FAQ(models.Model):

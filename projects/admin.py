@@ -6,6 +6,7 @@ from .models import (
     FAQ,
     Project,
     ProjectImage,
+    Service,
     SiteSettings,
 )
 
@@ -20,4 +21,4 @@ class ProjectAdmin(admin.ModelAdmin):
     search_fields = ('title', 'subtitle', 'description', 'problem', 'solution', 'impact')
     inlines = [ProjectImageInline]
 
-admin.site.register([ContactMessage, FAQ, SiteSettings, BookingRequest, ContentBlock, ProjectImage])
+admin.site.register([ContactMessage, FAQ, Service, SiteSettings, BookingRequest, ContentBlock, ProjectImage])

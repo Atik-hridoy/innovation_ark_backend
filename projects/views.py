@@ -10,6 +10,7 @@ from .models import (
     ProjectImage,
     ContactMessage,
     FAQ,
+    Service,
     SiteSettings,
     AdminNotification,
     DeviceToken,
@@ -21,6 +22,7 @@ from .serializers import (
     ProjectImageSerializer,
     ContactMessageSerializer,
     FAQSerializer,
+    ServiceSerializer,
     SiteSettingsSerializer,
     AdminNotificationSerializer,
     DeviceTokenSerializer,
@@ -138,6 +140,12 @@ class BookingRequestViewSet(viewsets.ModelViewSet):
         if self.request.method == 'POST':
             return [permissions.AllowAny()]
         return [permissions.IsAdminUser()]
+
+
+class ServiceViewSet(viewsets.ModelViewSet):
+    queryset = Service.objects.all().order_by('sort_order', 'id')
+    serializer_class = ServiceSerializer
+    permission_classes = [IsAdminOrReadOnly]
 
 
 class ContentBlockViewSet(viewsets.ModelViewSet):

@@ -6,6 +6,7 @@ from .views import (
     ProjectViewSet,
     ContactMessageViewSet,
     FAQViewSet,
+    ServiceViewSet,
     SiteSettingsView,
     AdminNotificationViewSet,
     DeviceTokenViewSet,
@@ -15,6 +16,7 @@ router = DefaultRouter()
 router.register(r'projects', ProjectViewSet)
 router.register(r'contacts', ContactMessageViewSet)
 router.register(r'faqs', FAQViewSet)
+router.register(r'services', ServiceViewSet)
 router.register(r'bookings', BookingRequestViewSet)
 router.register(r'content', ContentBlockViewSet)
 router.register(r'notifications', AdminNotificationViewSet)

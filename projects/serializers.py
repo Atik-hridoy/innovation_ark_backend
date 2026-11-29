@@ -7,6 +7,7 @@ from .models import (
     ProjectImage,
     ContactMessage,
     FAQ,
+    Service,
     SiteSettings,
     AdminNotification,
     DeviceToken,
@@ -100,6 +101,13 @@ class FAQSerializer(serializers.ModelSerializer):
 class BookingRequestSerializer(serializers.ModelSerializer):
     class Meta:
         model = BookingRequest
+        fields = '__all__'
+        read_only_fields = ('created_at', 'updated_at')
+
+
+class ServiceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Service
         fields = '__all__'
         read_only_fields = ('created_at', 'updated_at')
 
