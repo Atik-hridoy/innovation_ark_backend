@@ -2,6 +2,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import BookingRequest, ContactMessage, AdminNotification
 from .notifications import send_push_notification
+from .ai_triage import trigger_ai_triage_async
 
 @receiver(post_save, sender=BookingRequest)
 def on_booking_created(sender, instance, created, **kwargs):
@@ -24,6 +25,13 @@ def on_booking_created(sender, instance, created, **kwargs):
                 'email': instance.email,
             }
         )
+        trigger_ai_triage_async(
+            kind='booking',
+            ref_id=instance.id,
+            name=instance.name,
+            email=instance.email,
+            details=f"Project: {instance.project_type}\nDate: {instance.preferred_date} {instance.preferred_time} ({instance.timezone})\nBrief: {instance.brief}",
+        )
 
 @receiver(post_save, sender=ContactMessage)
 def on_contact_created(sender, instance, created, **kwargs):
@@ -45,4 +53,11 @@ def on_contact_created(sender, instance, created, **kwargs):
                 'name': instance.name,
                 'email': instance.email,
             }
+        )
+        trigger_ai_triage_async(
+            kind='contact',
+            ref_id=instance.id,
+            name=instance.name,
+            email=instance.email,
+            details=f"Service: {instance.service_needed}\nBudget: {instance.budget_range}\nTimeline: {instance.timeline}\nMessage: {instance.message}",
         )
