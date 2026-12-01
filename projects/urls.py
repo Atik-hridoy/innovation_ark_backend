@@ -10,6 +10,7 @@ from .views import (
     SiteSettingsView,
     AdminNotificationViewSet,
     DeviceTokenViewSet,
+    ChatInteractionLogViewSet,
 )
 
 router = DefaultRouter()
@@ -21,6 +22,7 @@ router.register(r'bookings', BookingRequestViewSet)
 router.register(r'content', ContentBlockViewSet)
 router.register(r'notifications', AdminNotificationViewSet)
 router.register(r'device-tokens', DeviceTokenViewSet)
+router.register(r'chat-logs', ChatInteractionLogViewSet)
 
 urlpatterns = [
     path('settings/', SiteSettingsView.as_view(), name='site-settings'),

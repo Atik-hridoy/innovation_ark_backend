@@ -1,4 +1,5 @@
 import json
+from django.http import HttpResponse
 from rest_framework import viewsets, permissions, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -14,6 +15,7 @@ from .models import (
     SiteSettings,
     AdminNotification,
     DeviceToken,
+    ChatInteractionLog,
 )
 from .serializers import (
     BookingRequestSerializer,
@@ -26,6 +28,7 @@ from .serializers import (
     SiteSettingsSerializer,
     AdminNotificationSerializer,
     DeviceTokenSerializer,
+    ChatInteractionLogSerializer,
 )
 
 class IsAdminOrReadOnly(permissions.BasePermission):
@@ -187,4 +190,37 @@ class DeviceTokenViewSet(viewsets.ModelViewSet):
         )
         serializer = self.get_serializer(obj)
         return Response(serializer.data, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+class ChatInteractionLogViewSet(viewsets.ModelViewSet):
+    queryset = ChatInteractionLog.objects.all().order_by('-created_at')
+    serializer_class = ChatInteractionLogSerializer
+
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [permissions.AllowAny()]
+        return [permissions.IsAdminUser()]
+
+    @action(detail=False, methods=['get'], url_path='export-jsonl')
+    def export_jsonl(self, request):
+        system_prompt = (
+            "You are Ark, the official AI assistant of InnovationArk (innovationark.co / innovationark.com), "
+            "a digital product studio operating from Dhaka and Rangpur, Bangladesh, serving clients globally."
+        )
+        rows = self.queryset.filter(approved_for_training=True).order_by('created_at')
+        lines = []
+        for item in rows:
+            target_reply = item.corrected_reply.strip() or item.assistant_reply.strip()
+            record = {
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": item.user_message.strip()},
+                    {"role": "assistant", "content": target_reply},
+                ]
+            }
+            lines.append(json.dumps(record, ensure_ascii=False))
+        content = "\n".join(lines) + ("\n" if lines else "")
+        resp = HttpResponse(content, content_type="application/x-ndjson; charset=utf-8")
+        resp["Content-Disposition"] = 'attachment; filename="ark_ai_chat_logs.jsonl"'
+        return resp
 

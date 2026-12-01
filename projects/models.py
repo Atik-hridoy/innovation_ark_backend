@@ -188,3 +188,21 @@ class DeviceToken(models.Model):
     def __str__(self):
         return f"{self.device_type} - {self.token[:20]}..."
 
+
+class ChatInteractionLog(models.Model):
+    session_id = models.CharField(max_length=120, blank=True, default='')
+    language = models.CharField(max_length=16, default='en')
+    user_message = models.TextField()
+    assistant_reply = models.TextField()
+    corrected_reply = models.TextField(blank=True, default='')
+    model_name = models.CharField(max_length=80, default='ark-ai')
+    latency_ms = models.PositiveIntegerField(default=0)
+    approved_for_training = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"[{self.language}] {self.user_message[:50]}"
+

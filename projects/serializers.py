@@ -11,6 +11,7 @@ from .models import (
     SiteSettings,
     AdminNotification,
     DeviceToken,
+    ChatInteractionLog,
 )
 
 class SiteSettingsSerializer(serializers.ModelSerializer):
@@ -117,6 +118,13 @@ class ContentBlockSerializer(serializers.ModelSerializer):
         model = ContentBlock
         fields = '__all__'
         read_only_fields = ('updated_at',)
+
+
+class ChatInteractionLogSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ChatInteractionLog
+        fields = '__all__'
+        read_only_fields = ('created_at',)
 
 
 class AdminNotificationSerializer(serializers.ModelSerializer):
